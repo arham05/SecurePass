@@ -1,4 +1,4 @@
-SecurePass – Password Strength Analyzer
+*SecurePass – Password Strength Analyzer*
 
 SecurePass is a browser-based password strength analyzer designed to help users understand and improve their password security.
 
