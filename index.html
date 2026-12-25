@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta
+    http-equiv="Content-Security-Policy"
+    content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none';"
+  />
+  <meta name="referrer" content="no-referrer" />
+  <title>SecurePass – Password Strength Analyzer</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-blue" aria-hidden="true"></div>
+  <div class="bg-glow bg-glow-purple" aria-hidden="true"></div>
+
+  <main class="app">
+    <header class="brand">
+      <div class="brand-row">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="shieldGrad" x1="4" y1="2" x2="20" y2="22" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#60A5FA" />
+                <stop offset="1" stop-color="#A855F7" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M12 2.5L4.5 5.6V11.2C4.5 16.05 7.7 20.52 12 21.8C16.3 20.52 19.5 16.05 19.5 11.2V5.6L12 2.5Z"
+              stroke="url(#shieldGrad)"
+              stroke-width="1.8"
+              stroke-linejoin="round"
+            />
+            <rect x="9" y="10.5" width="6" height="5" rx="1.2" stroke="url(#shieldGrad)" stroke-width="1.6" />
+            <path d="M10.2 10.5V9.1C10.2 8.1 11 7.3 12 7.3C13 7.3 13.8 8.1 13.8 9.1V10.5" stroke="url(#shieldGrad)" stroke-width="1.6" stroke-linecap="round" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>SecurePass</h1>
+          <p class="subtitle">Password Strength Analyzer</p>
+        </div>
+      </div>
+      <div class="privacy-pill" aria-label="All analysis runs locally in your browser">
+        <span class="status-dot" aria-hidden="true"></span>
+        100% Local Analysis
+      </div>
+    </header>
+
+    <section class="card" aria-label="Password strength analyzer">
+      <!-- Password Input -->
+      <div class="input-section">
+        <div class="label-row">
+          <label for="passwordInput">Password to analyze</label>
+          <span id="charCount" class="char-count" aria-live="polite">0 characters</span>
+        </div>
+
+        <div class="input-wrapper">
+          <span class="input-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="11" width="16" height="10" rx="2" />
+              <path d="M8 11V7a4 4 0 0 1 8 0v4" />
+            </svg>
+          </span>
+
+          <input
+            type="password"
+            id="passwordInput"
+            name="password"
+            placeholder="Type a password to evaluate..."
+            autocomplete="new-password"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            aria-describedby="strengthSummary"
+          />
+
+          <button
+            type="button"
+            id="toggleVisibilityBtn"
+            class="toggle-btn"
+            aria-label="Show password"
+            aria-pressed="false"
+            title="Show password"
+          >
+            <svg id="eyeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg id="eyeOffIcon" class="hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M17.94 17.94A10.94 10.94 0 0 1 12 19c-6.4 0-10-7-10-7a18.5 18.5 0 0 1 5.06-5.94" />
+              <path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c6.4 0 10 7 10 7a18.5 18.5 0 0 1-2.16 3.19" />
+              <path d="M14.12 14.12a3 3 0 1 1-4.24-4.24" />
+              <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Strength Meter -->
+      <div class="strength-section" data-level="idle" id="strengthSection">
+        <div class="strength-header">
+          <span class="section-label">Strength Level</span>
+          <div class="strength-meta">
+            <span id="strengthScore" class="strength-score">0 / 100</span>
+            <span id="strengthBadge" class="strength-badge" aria-live="polite">Waiting</span>
+          </div>
+        </div>
+
+        <div
+          class="meter-track"
+          id="meterTrack"
+          role="progressbar"
+          aria-label="Password strength score"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <span class="meter-segment" data-segment="1"></span>
+          <span class="meter-segment" data-segment="2"></span>
+          <span class="meter-segment" data-segment="3"></span>
+          <span class="meter-segment" data-segment="4"></span>
+        </div>
+
+        <p id="strengthSummary" class="strength-summary" aria-live="polite">
+          Enter a password to check its length, character mix, and security strength.
+        </p>
+      </div>
+
+      <!-- Length Analysis -->
+      <div class="length-card" id="lengthCard" data-state="idle">
+        <div class="length-header">
+          <span class="length-title">Password Length</span>
+          <span id="lengthBadge" class="length-badge">0 / 12+ ideal</span>
+        </div>
+        <div class="length-bar-track" aria-hidden="true">
+          <div id="lengthBarFill" class="length-bar-fill"></div>
+        </div>
+        <p id="lengthHint" class="length-hint">Aim for at least 12 characters for stronger protection.</p>
+      </div>
+
+      <!-- Character Detection Checklist -->
+      <div class="checks-section">
+        <h2 class="section-title">Character Detection</h2>
+        <ul class="checks-grid">
+          <li class="check-item" id="checkUpper" data-met="false">
+            <span class="check-icon" aria-hidden="true"></span>
+            <div class="check-copy">
+              <span class="check-name">Uppercase</span>
+              <span class="check-detail">A–Z</span>
+            </div>
+            <span class="check-status">Missing</span>
+          </li>
+
+          <li class="check-item" id="checkLower" data-met="false">
+            <span class="check-icon" aria-hidden="true"></span>
+            <div class="check-copy">
+              <span class="check-name">Lowercase</span>
+              <span class="check-detail">a–z</span>
+            </div>
+            <span class="check-status">Missing</span>
+          </li>
+
+          <li class="check-item" id="checkNumber" data-met="false">
+            <span class="check-icon" aria-hidden="true"></span>
+            <div class="check-copy">
+              <span class="check-name">Numbers</span>
+              <span class="check-detail">0–9</span>
+            </div>
+            <span class="check-status">Missing</span>
+          </li>
+
+          <li class="check-item" id="checkSpecial" data-met="false">
+            <span class="check-icon" aria-hidden="true"></span>
+            <div class="check-copy">
+              <span class="check-name">Special Chars</span>
+              <span class="check-detail">! @ # $ % &amp;</span>
+            </div>
+            <span class="check-status">Missing</span>
+          </li>
+        </ul>
+      </div>
+
+      <!-- Security Recommendations -->
+      <div class="recommendations-section">
+        <h2 class="section-title">Security Recommendations</h2>
+        <ul id="recommendationsList" class="recommendations-list" aria-live="polite">
+          <li class="rec-item rec-neutral">
+            Start typing above to receive tailored suggestions for strengthening your password.
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 2.5L4.5 5.6V11.2C4.5 16.05 7.7 20.52 12 21.8C16.3 20.52 19.5 16.05 19.5 11.2V5.6L12 2.5Z" />
+        <path d="M9.5 12l1.8 1.8 3.6-3.8" />
+      </svg>
+      <span>Passwords stay inside your browser memory—never saved, logged, or transmitted.</span>
+    </footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
